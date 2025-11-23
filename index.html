@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mini Social</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+        }
+    </script>
+    <style>
+        .dark ::-webkit-scrollbar {
+            width: 6px;
+        }
+        .dark ::-webkit-scrollbar-track {
+            background: #374151;
+        }
+        .dark ::-webkit-scrollbar-thumb {
+            background: #6B7280;
+            border-radius: 3px;
+        }
+        .dark ::-webkit-scrollbar-thumb:hover {
+            background: #9CA3AF;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 dark:bg-gray-900">
+    <div class="flex">
+        <div id="sidebar" class="fixed inset-y-0 left-0 w-80 bg-white dark:bg-gray-800 shadow-lg flex-col z-30 transform -translate-x-full md:relative md:translate-x-0 transition-transform duration-300 md:flex flex-col h-screen">
+            <div class="p-6 border-b border-gray-200 dark:border-gray-700">
+                <h1 class="text-2xl font-bold text-indigo-600 dark:text-indigo-400">Mini Social</h1>
+            </div>
+
+            <div class="p-6 border-b border-gray-200 dark:border-gray-700">
+                <div class="flex items-center space-x-4">
+                    <div class="w-16 h-16 bg-gradient-to-r from-indigo-500 to-purple-600 rounded-full flex items-center justify-center flex-shrink-0">
+                        <i class="fas fa-user text-white text-2xl"></i>
+                    </div>
+                    <div>
+                        <h2 id="profileName" class="font-semibold text-gray-800 dark:text-white text-lg">Ahmed</h2>
+                        <p id="profileEmail" class="text-gray-600 dark:text-gray-400 text-sm">ahmed14@gmail.com</p>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-3 gap-4 mt-6 text-center">
+                    <div>
+                        <p class="text-xl font-bold text-gray-800 dark:text-white" id="postsCount">1</p>
+                        <p class="text-xs text-gray-600 dark:text-gray-400">Posts</p>
+                    </div>
+                    <div>
+                        <p class="text-xl font-bold text-gray-800 dark:text-white" id="likesCount">0</p>
+                        <p class="text-xs text-gray-600 dark:text-gray-400">Likes</p>
+                    </div>
+                    <div>
+                        <p class="text-xl font-bold text-gray-800 dark:text-white" id="friendsCount">0</p>
+                        <p class="text-xs text-gray-600 dark:text-gray-400">Friends</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="p-4 border-b border-gray-200 dark:border-gray-700">
+                <button 
+                    id="createPostBtn"
+                    class="w-full bg-indigo-600 text-white px-4 py-3 rounded-lg font-medium hover:bg-indigo-700 transition-colors flex items-center justify-center space-x-2"
+                >
+                    <i class="fas fa-plus"></i>
+                    <span>Create Post</span>
+                </button>
+            </div>
+            
+            <div class="p-4 border-t border-gray-200 dark:border-gray-700 space-y-2 mt-auto">
+                <button id="editProfileBtn" class="w-full flex items-center space-x-3 p-3 rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+                    <i class="fas fa-edit w-5"></i>
+                    <span>Edit Profile</span>
+                </button>
+                <button id="logoutBtn" class="w-full flex items-center space-x-3 p-3 rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+                    <i class="fas fa-sign-out-alt w-5"></i>
+                    <span>Logout</span>
+                </button>
+            </div>
+        </div>
+        
+        <div id="sidebarBackdrop" class="fixed inset-0 bg-black bg-opacity-50 z-20 hidden md:hidden"></div>
+
+        <div class="flex-1 flex flex-col min-h-screen overflow-hidden">
+            <header class="bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700 sticky top-0 z-10">
+                <div class="px-4 md:px-6 py-4 flex items-center justify-between">
+                    <div class="flex items-center space-x-4 w-full md:w-auto">
+                        <button id="menuToggleBtn" class="md:hidden p-2 rounded-lg bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors">
+                            <i class="fas fa-bars"></i>
+                        </button>
+                        
+                        <div class="relative flex-grow min-w-0 max-w-2xl">
+                            <input 
+                                type="text" 
+                                id="searchInput" 
+                                placeholder="Search posts..." 
+                                class="pl-10 pr-4 py-3 w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all text-base"
+                            >
+                            <i class="fas fa-search absolute left-3 top-3.5 text-gray-400"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center space-x-2 md:space-x-4 flex-shrink-0">
+                        <div class="relative hidden sm:block">
+                            <button id="filterDropdownBtn" class="px-3 py-2 md:px-4 md:py-2 rounded-lg bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors flex items-center space-x-1 md:space-x-2 text-sm">
+                                <i class="fas fa-filter"></i>
+                                <span>Filter</span>
+                                <i class="fas fa-chevron-down text-xs"></i>
+                            </button>
+                            
+                            <div id="filterDropdown" class="absolute right-0 mt-2 w-48 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 py-2 z-20 hidden">
+                                <div class="px-4 py-2 border-b border-gray-200 dark:border-gray-700">
+                                    <p class="text-sm font-medium text-gray-700 dark:text-gray-300">Sort by:</p>
+                                </div>
+                                <button class="filter-option w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors" data-sort="latest">
+                                    <i class="fas fa-clock mr-2"></i>Latest First
+                                </button>
+                                <button class="filter-option w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors" data-sort="oldest">
+                                    <i class="fas fa-history mr-2"></i>Oldest First
+                                </button>
+                                <button class="filter-option w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors" data-sort="most-liked">
+                                    <i class="fas fa-heart mr-2"></i>Most Liked
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <button id="themeToggle" class="p-2 rounded-lg bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors">
+                            <i class="fas fa-moon"></i>
+                        </button>
+                        
+                        <button id="headerLogoutBtn" class="hidden sm:flex px-3 py-2 md:px-4 md:py-2 rounded-lg bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors items-center space-x-1 md:space-x-2 text-sm">
+                            <i class="fas fa-sign-out-alt"></i>
+                            <span>Logout</span>
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <main class="flex-1 overflow-y-auto">
+                <div class="max-w-2xl mx-auto p-4 md:p-6">
+                    <div id="postsContainer" class="space-y-6">
+                        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-md p-5 transition-colors duration-300">
+                            <div class="flex justify-between items-start mb-4">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-10 h-10 bg-indigo-100 dark:bg-indigo-900 rounded-full flex items-center justify-center flex-shrink-0">
+                                        <i class="fas fa-user text-indigo-600 dark:text-indigo-300"></i>
+                                    </div>
+                                    <div>
+                                        <p class="font-semibold text-gray-800 dark:text-white">Ahmed</p>
+                                        <p class="text-xs text-gray-500 dark:text-gray-400">Just now</p>
+                                    </div>
+                                </div>
+                                <div class="flex space-x-2 text-sm">
+                                    <button class="edit-post-btn text-indigo-500 hover:text-indigo-700 dark:text-indigo-400 dark:hover:text-indigo-300 transition-colors font-medium">
+                                        <i class="fas fa-edit mr-1"></i> Edit
+                                    </button>
+                                    <button class="delete-post-btn text-red-500 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300 transition-colors font-medium">
+                                        <i class="fas fa-trash-alt mr-1"></i> Delete
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <p class="text-gray-700 dark:text-gray-300 whitespace-pre-wrap">What's on your mind?</p>
+                            </div>
+
+                            <div class="flex items-center justify-between border-t border-gray-200 dark:border-gray-700 pt-4">
+                                <button class="flex items-center space-x-2 p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+                                    <i class="far fa-heart text-gray-500 dark:text-gray-400 text-xl"></i>
+                                    <span class="text-sm text-gray-700 dark:text-gray-300">0 Likes</span>
+                                </button>
+                                <button class="flex items-center space-x-2 p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors text-gray-500 dark:text-gray-400">
+                                    <i class="fas fa-comment-alt text-xl"></i>
+                                    <span class="text-sm">0 Comments</span>
+                                </button>
+                            </div>
+                            
+                            <div class="comments-section mt-4 pt-4 border-t border-gray-200 dark:border-gray-700">
+                                <div class="comments-list space-y-3">
+                                </div>
+                                <form class="comment-form flex items-center space-x-2 mt-4">
+                                    <input 
+                                        type="text" 
+                                        class="comment-input w-full p-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-700 text-gray-800 dark:text-white focus:outline-none focus:ring-1 focus:ring-indigo-500 transition-colors" 
+                                        placeholder="Write a comment..."
+                                        required
+                                    >
+                                    <button type="submit" class="bg-indigo-600 text-white p-2 rounded-lg hover:bg-indigo-700 transition-colors">
+                                        <i class="fas fa-paper-plane"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+    <div id="createModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden transition-opacity duration-300">
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-2xl w-full max-w-lg mx-4 transition-colors duration-300 transform scale-95 opacity-0 transition-transform duration-300" id="createModalContent">
+            <div class="p-1">
+                <div class="flex justify-between items-center p-6 pb-4">
+                    <h2 class="text-xl font-bold text-gray-800 dark:text-white">Create Post</h2>
+                    <button id="closeCreateModal" class="text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 transition-colors">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+                
+                <div class="flex items-center space-x-3 px-6 pb-4 border-b border-gray-200 dark:border-gray-700">
+                    <div class="w-10 h-10 bg-indigo-100 dark:bg-indigo-900 rounded-full flex items-center justify-center">
+                        <i class="fas fa-user text-indigo-600 dark:text-indigo-300"></i>
+                    </div>
+                    <div>
+                        <h3 id="modalUserName" class="font-semibold text-gray-800 dark:text-white">Ahmed</h3>
+                        <div class="flex space-x-2 mt-1">
+                            <button type="button" class="px-3 py-1 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-full text-xs font-medium transition-colors flex items-center space-x-1">
+                                <i class="fas fa-globe-americas text-xs"></i>
+                                <span>Public</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <form id="postForm" class="p-6">
+                    <div class="mb-4">
+                        <textarea 
+                            id="postText" 
+                            rows="4" 
+                            class="w-full px-0 py-3 border-0 bg-transparent text-gray-800 dark:text-white text-lg focus:outline-none focus:ring-0 resize-none placeholder-gray-500 dark:placeholder-gray-400 transition-colors"
+                            placeholder="What's on your mind?"
+                            required
+                        ></textarea>
+                    </div>
+                    
+                    <div id="imagePreview" class="hidden rounded-lg overflow-hidden mb-4 relative">
+                        <img id="previewImage" src="" alt="Preview" class="w-full max-h-96 object-cover">
+                        <button type="button" id="removeImage" class="absolute top-2 right-2 bg-black bg-opacity-50 text-white p-2 rounded-full hover:bg-opacity-70 transition-colors">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 mb-4">
+                        <p class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">Add to your post</p>
+                        <div class="flex space-x-4 flex-wrap gap-2">
+                            <button type="button" id="addImageBtn" class="flex items-center space-x-2 text-gray-600 dark:text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700">
+                                <i class="fas fa-image text-lg"></i>
+                                <span class="text-sm">Photo</span>
+                            </button>
+                            
+                            <button type="button" class="emoji-btn flex items-center space-x-2 text-gray-600 dark:text-gray-400 hover:text-yellow-500 transition-colors p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700" data-emoji="😊">
+                                <i class="fas fa-smile text-lg"></i>
+                                <span class="text-sm">Feeling</span>
+                            </button>
+                            
+                            <button type="button" class="emoji-btn flex items-center space-x-2 text-gray-600 dark:text-gray-400 hover:text-red-500 transition-colors p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700" data-emoji="📍">
+                                <i class="fas fa-map-marker-alt text-lg"></i>
+                                <span class="text-sm">Location</span>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center space-x-3 mb-4 flex-wrap gap-y-2">
+                        <span class="text-gray-500 dark:text-gray-400 text-sm">Quick emojis:</span>
+                        <div class="flex space-x-2">
+                            <button type="button" class="emoji-btn text-lg hover:scale-110 transition-transform" data-emoji="😊">😊</button>
+                            <button type="button" class="emoji-btn text-lg hover:scale-110 transition-transform" data-emoji="❤️">❤️</button>
+                            <button type="button" class="emoji-btn text-lg hover:scale-110 transition-transform" data-emoji="😂">😂</button>
+                            <button type="button" class="emoji-btn text-lg hover:scale-110 transition-transform" data-emoji="👍">👍</button>
+                            <button type="button" class="emoji-btn text-lg hover:scale-110 transition-transform" data-emoji="🎉">🎉</button>
+                        </div>
+                    </div>
+                    
+                    <div class="flex justify-end pt-4 border-t border-gray-200 dark:border-gray-700">
+                        <button 
+                            type="submit" 
+                            class="bg-indigo-600 text-white px-6 py-2 rounded-lg font-medium hover:bg-indigo-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center space-x-2"
+                            id="submitPostBtn"
+                        >
+                            <i class="fas fa-paper-plane"></i>
+                            <span>Post</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
